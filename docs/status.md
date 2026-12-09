@@ -2,15 +2,15 @@
 
 - **目标设备**：Xiaomi Pad 6 Pro（`liuqin` / SM8475 / Adreno 730 / 8 GB + 256 GB）
 - **目标系统**：原生 macOS 27.3（UniXNU Format 2，`macos-27.3-26C5035r`，`xnu-12377.121.6`）
-- **当前阶段**：Phase 2A-4a 已完成（`docs/hardware-preflight-runbook.md` 实机只读采集与全量备份手册 + `AGENTS.md` 代码质量/零补丁替代硬件/禁尸山代码红线固化）；准备进入 **Phase 2A-4b**
+- **当前阶段**：Phase 2A-4b 已**离线通过**（清理 `dts/liuqin.dts` 53 条 Format 1 冗余重叠保留区、`sm8475.dtsi` 补齐 `ufsphy@1d80000`、`SoftwareAES` 架构核查与 SM8475 UFS 寄存器级跨仓库对齐落盘 `docs/subsystems/memory-and-ufs-audit.md`）；准备进入 **Phase 2A-4c**
 - **最新已验证基线**：
-  - `UniXNU-sm8475-common`: `5d6717ea38e002a78bc972f66a41fafd6dc20afa`（含 `patches/xnu-12377/native-smp-secondary.patch`，`dtc` + `unixnu status` 143 patches **离线通过**）
-  - `UniXNU-liuqin`: `62e5ae7a79f2af1dcec646e549109038c46ce92c` + Phase 2A-4a（`offline-check.py` 全套 7 项离线门禁：**离线通过**）
+  - `UniXNU-sm8475-common`: `8777c7fdb141bd66b671434f17f2f35ae591e636`（含 `native-smp-secondary.patch` + `ufsphy@1d80000`，`dtc` + `unixnu status` 143 patches **离线通过**）
+  - `UniXNU-liuqin`: Phase 2A-4b（`offline-check.py` 全套 7 项离线门禁：**离线通过**）
 - **详细子系统矩阵**：见根目录 `porting.toml`（单一事实出处，此处不重复）。
 
 ## 唯一当前下一步
 
-**Phase 2A-4b（逐子系统扣细节离线对齐，每次聚焦一个子系统）**：先做 **第 1 个子系统审计——`dts/liuqin.dts` 与 `MemoryMapLib.c` 内存保留区 + UFS 存储驱动（`qcom,ufs-phy-qmp-v4-cape` / `0x1d80000`）**，逐行交叉核对 `UniXNU-sheng`、`UniXNU-xiaomipad8pro`、`QPRS-6/iPadOS18-liuqin` 与 `OS3.0.7.0.VMYCNXM` 原厂参数，清除一切来源不明的残留项与非硬件原生回退。
+**Phase 2A-4c（显示/背光 `KTZ8866` + 触控 `NT36532` SPI 寄存器级跨仓库离线对齐）**：对照 `UniXNU-sheng`、`UniXNU-xiaomipad8pro`、`QPRS-6/iPadOS18-liuqin`、`1696108518/UniXNU-liuqin`（`OS3.0.7.0` 面板 XML）与 `android-mainline-port` TDDI 坑单，逐项扣清 `NT36532` SPI (`0x990000`, pins 16–19/21, `swrst-n8-addr`) 与 `KTZ8866` I2C 背光寄存器、面板 CSOT/TM 分支策略及无状态/有状态上下电边界，落盘 `docs/subsystems/display-touch-audit.md`。
 
 ## 待实机在手时确认项（不阻塞当前离线工作）
 

@@ -2,88 +2,45 @@
 /include/ "sm8475.dtsi"
 /*
  * Xiaomi Pad 6 Pro (liuqin), SM8475 (8 GB RAM / 256 GB UFS unit).
- * Hardware description for the UniXNU ADT.
+ * Hardware description for UniXNU Format 2 ADT generation.
  *
- * Baseline memory, reserved-memory, touch, PM8350 keys, UFS, and PCIe0/QCA6490 WLAN
- * definitions are carried from QPRS-6/iPadOS18-liuqin (verified on hardware for 8 GB unit)
- * and cross-referenced against yzddmr6/linux-sm8450-liuqin (sm8475-xiaomi-liuqin.dts).
- *
- * Deduplication note (Phase 2A-1, TD-01): 8 strict-subset reserved-memory entries sharing
- * identical base addresses (0x80000000, 0x80800000, 0x85200000, 0x85700000, 0x9fd00000,
- * 0xe0000000, 0xe8800000, 0xea000000) were folded into their enclosing superset nodes so
- * dtc compiles with 0 unique_unit_address warnings while preserving the exact reserved union.
+ * Format 2 memory audit (Phase 2A-4b):
+ * - UniXNU scripts/unixnu/devicetree.py reads only the single contiguous /memory
+ *   range here and does NOT parse DTS /reserved-memory for XNU exclusion.
+ * - DarwinBoot constructs darwinboot-memory-excluded from UEFI EFI_MEMORY_MAP
+ *   (firmware/liuqinPkg/Library/MemoryMapLib/MemoryMapLib.c, 28 non-overlapping regions).
+ * - Accordingly, 53 redundant Format 1 reserved-memory entries (74 overlapping pairs
+ *   and stale pong:* annotations) were removed; only the canonical ABL continuous
+ *   splash region is retained here, matching UniXNU-sheng/dts/sheng.dts.
  */
 / {
     model = "Xiaomi Pad 6 Pro";
     compatible = "xiaomi,liuqin", "qcom,sm8475";
     #address-cells = <2>;
     #size-cells = <2>;
-    /* 8 GB unit, stock ABL /memory. Single contiguous DRAM range for the XNU ADT
-     * (devicetree.generate() requires exactly one memory register). Bank 4 is the
-     * largest contiguous span (5 GiB); the other banks are reserved below so XNU
-     * never tries to allocate from them. */
-    memory@840000000 { device_type = "memory"; reg = <0x8 0x40000000 0x1 0x40000000>; };
+
+    /*
+     * 8 GB unit, stock ABL /memory Bank 4 (5 GiB contiguous span).
+     * devicetree.generate() requires exactly one contiguous DRAM range matching
+     * board.toml payload.dram_size = "0x140000000".
+     */
+    memory@840000000 {
+        device_type = "memory";
+        reg = <0x8 0x40000000 0x1 0x40000000>;
+    };
+
     reserved-memory {
         #address-cells = <2>;
         #size-cells = <2>;
         ranges;
-        region1@80600000 { reg = <0x0 0x80600000 0x0 0x40000>; no-map; }; /* mainline:memory@80600000 */
-        region2@80640000 { reg = <0x0 0x80640000 0x0 0x1c0000>; no-map; }; /* pong:xbl_ramdump_region@80640000 */
-        region4@80800000 { reg = <0x0 0x80800000 0x0 0xa0000>; no-map; }; /* uefiplat:AOP (covers mainline@80800000 0x60000) */
-        region5@80860000 { reg = <0x0 0x80860000 0x0 0x20000>; no-map; }; /* mainline:memory@80860000 */
-        region6@80880000 { reg = <0x0 0x80880000 0x0 0x20000>; no-map; }; /* mainline:memory@80880000 */
-        region7@808a0000 { reg = <0x0 0x808a0000 0x0 0x40000>; no-map; }; /* mainline:memory@808a0000 */
-        region8@808e0000 { reg = <0x0 0x808e0000 0x0 0x4000>; no-map; }; /* mainline:memory@808e0000 */
-        region9@808e4000 { reg = <0x0 0x808e4000 0x0 0x10000>; no-map; }; /* mainline:memory@808e4000 */
-        region10@80900000 { reg = <0x0 0x80900000 0x0 0x200000>; no-map; }; /* mainline:memory@80900000 */
-        region11@80b00000 { reg = <0x0 0x80b00000 0x0 0x100000>; no-map; }; /* mainline:memory@80b00000 */
-        region12@80c00000 { reg = <0x0 0x80c00000 0x0 0x4600000>; no-map; }; /* mainline:memory@80c00000 */
-        region14@85200000 { reg = <0x0 0x85200000 0x0 0x1dc00000>; no-map; }; /* uefiplat:PIL Reserved (covers pong:ramoops 0x400000) */
-        region16@85700000 { reg = <0x0 0x85700000 0x0 0x2800000>; no-map; }; /* pong:adsp_region@85700000 (covers mainline@85700000 0x700000) */
-        region17@88000000 { reg = <0x0 0x88000000 0x0 0x1900000>; no-map; }; /* mainline:memory@88000000 */
-        region18@89900000 { reg = <0x0 0x89900000 0x0 0x2000000>; no-map; }; /* mainline:memory@89900000 */
-        region19@8b900000 { reg = <0x0 0x8b900000 0x0 0x10000>; no-map; }; /* mainline:memory@8b900000 */
-        region20@8b910000 { reg = <0x0 0x8b910000 0x0 0xa000>; no-map; }; /* mainline:memory@8b910000 */
-        region21@8b91a000 { reg = <0x0 0x8b91a000 0x0 0x2000>; no-map; }; /* mainline:memory@8b91a000 */
-        region22@8ba00000 { reg = <0x0 0x8ba00000 0x0 0x180000>; no-map; }; /* mainline:memory@8ba00000 */
-        region23@8bb80000 { reg = <0x0 0x8bb80000 0x0 0x60000>; no-map; }; /* mainline:memory@8bb80000 */
-        region24@8bbe0000 { reg = <0x0 0x8bbe0000 0x0 0x20000>; no-map; }; /* mainline:memory@8bbe0000 */
-        region25@8bc00000 { reg = <0x0 0x8bc00000 0x0 0x13200000>; no-map; }; /* mainline:memory@8bc00000 */
-        region26@9ee00000 { reg = <0x0 0x9ee00000 0x0 0x700000>; no-map; }; /* mainline:memory@9ee00000 */
-        region27@9f500000 { reg = <0x0 0x9f500000 0x0 0x800000>; no-map; }; /* mainline:memory@9f500000 */
-        region29@9fd00000 { reg = <0x0 0x9fd00000 0x0 0x3100000>; no-map; }; /* mainline:memory@9fd00000 (covers pong:video_region 0x700000) */
-        region30@a1400000 { reg = <0x0 0xa1400000 0x0 0x2b00000>; no-map; }; /* uefiplat:Display Demura */
-        region31@a6b80000 { reg = <0x0 0xa6b80000 0x0 0x280000>; no-map; }; /* mainline:memory@a6b80000 */
-        region32@a6e00000 { reg = <0x0 0xa6e00000 0x0 0x40000>; no-map; }; /* mainline:memory@a6e00000 */
-        region33@a6f00000 { reg = <0x0 0xa6f00000 0x0 0x100000>; no-map; }; /* mainline:memory@a6f00000 */
-        region34@a7000000 { reg = <0x0 0xa7000000 0x0 0x400000>; no-map; }; /* mainline:ramoops@a7000000 */
-        region35@a7400000 { reg = <0x0 0xa7400000 0x0 0x200000>; no-map; }; /* uefiplat:UEFI FD Reserved */
-        region36@a7601000 { reg = <0x0 0xa7601000 0x0 0x1000>; no-map; }; /* uefiplat:Info Blk */
-        region37@a7605000 { reg = <0x0 0xa7605000 0x0 0x8000>; no-map; }; /* uefiplat:Log Buffer */
-        region38@b8000000 { reg = <0x0 0xb8000000 0x0 0x2b00000>; no-map; }; /* mainline:splash_region@b8000000 */
-        region39@bb000000 { reg = <0x0 0xbb000000 0x0 0x5000000>; no-map; }; /* mainline:memory@bb000000 */
-        region40@c0000000 { reg = <0x0 0xc0000000 0x0 0x20000000>; no-map; }; /* mainline:memory@c0000000 */
-        region42@e0000000 { reg = <0x0 0xe0000000 0x0 0x5700000>; no-map; }; /* uefiplat:VM PIL (covers mainline@e0000000 0x600000) */
-        region43@e0600000 { reg = <0x0 0xe0600000 0x0 0x400000>; no-map; }; /* mainline:memory@e0600000 */
-        region44@e0a00000 { reg = <0x0 0xe0a00000 0x0 0x100000>; no-map; }; /* mainline:memory@e0a00000 */
-        region45@e0b00000 { reg = <0x0 0xe0b00000 0x0 0x4af3000>; no-map; }; /* mainline:memory@e0b00000 */
-        region46@e55f3000 { reg = <0x0 0xe55f3000 0x0 0x9000>; no-map; }; /* mainline:memory@e55f3000 */
-        region47@e55fc000 { reg = <0x0 0xe55fc000 0x0 0x4000>; no-map; }; /* mainline:memory@e55fc000 */
-        region48@e5600000 { reg = <0x0 0xe5600000 0x0 0x100000>; no-map; }; /* mainline:memory@e5600000 */
-        region50@e8800000 { reg = <0x0 0xe8800000 0x0 0x1000000>; no-map; }; /* uefiplat:TZ STATS (covers mainline@e8800000 0x100000) */
-        region51@e8900000 { reg = <0x0 0xe8900000 0x0 0x1200000>; no-map; }; /* mainline:memory@e8900000 */
-        region52@e9b00000 { reg = <0x0 0xe9b00000 0x0 0x500000>; no-map; }; /* mainline:memory@e9b00000 */
-        region54@ea000000 { reg = <0x0 0xea000000 0x0 0x7400000>; no-map; }; /* uefiplat:TZApps Reserved (covers mainline@ea000000 0x3900000) */
-        region55@ed900000 { reg = <0x0 0xed900000 0x0 0x3b00000>; no-map; }; /* mainline:memory@ed900000 */
-        region56@f8700000 { reg = <0x0 0xf8700000 0x0 0x280000>; no-map; }; /* mainline:memory@f8700000 */
-        region57@830000000 { reg = <0x8 0x30000000 0x0 0x10000000>; no-map; }; /* uefiplat:HYP Reserved */
-        /* liuqin DRAM banks outside the single contiguous memory range, reserved so
-         * XNU never allocates from them (see devicetree.generate(): one DRAM range). */
-        region58@80000000 { reg = <0x0 0x80000000 0x0 0x6a000000>; no-map; }; /* dram bank 0 (covers mainline@80000000 0x600000) */
-        region59@f1400000 { reg = <0x0 0xf1400000 0x0 0xec00000>; no-map; }; /* dram bank 1 */
-        region60@800000000 { reg = <0x8 0x0 0x0 0x39700000>; no-map; }; /* dram bank 2 */
-        region61@839d00000 { reg = <0x8 0x39d00000 0x0 0x1e00000>; no-map; }; /* dram bank 3 */
+
+        splash_region: framebuffer@b8000000 {
+            label = "cont_splash_region";
+            reg = <0x0 0xb8000000 0x0 0x2b00000>;
+            no-map;
+        };
     };
+
     /*
      * Novatek NT36532 TDDI on QUP0 SE4 (spi@990000) chip select 0, 9.6 MHz, IRQ gpio21.
      * Panel vendor (CSOT vs TM) determines firmware-name; verify on target unit before Phase 3.
@@ -101,8 +58,10 @@
         spi-max-frequency = <9600000>;
         swrst-n8-addr = <0x1fb43e>;
         firmware-name = "novatek/liuqin/novatek_nt36532_m81_fw_csot.bin";
-        max-x = <1800>; max-y = <2880>;
+        max-x = <1800>;
+        max-y = <2880>;
     };
+
     /*
      * Power: PMK8350 PON KPDPWR; volume down: PON RESIN; volume up: PM8350 GPIO6 (SID 1,
      * peripheral 0x8D).
@@ -112,16 +71,34 @@
         core-base = /bits/ 64 <0xc400000>;
         cnfg-base = /bits/ 64 <0xc42d000>;
         observer-base = /bits/ 64 <0xc440000>;
-        ee = <0>; pon-ppid = <0x13>; volume-up-ppid = <0x18d>;
+        ee = <0>;
+        pon-ppid = <0x13>;
+        volume-up-ppid = <0x18d>;
     };
 };
-&ufs { status = "okay"; pong,gcc-ufs-page = /bits/ 64 <0x187000>; pong,smmu-stream-id = <0xe0>; pong,ufs-spi = <265>; };
+
+&ufsphy {
+    status = "okay";
+};
+
+&ufs {
+    status = "okay";
+    pong,gcc-ufs-page = /bits/ 64 <0x187000>;
+    pong,smmu-stream-id = <0xe0>;
+    pong,ufs-spi = <265>;
+};
+
 &pcie0 {
     status = "okay";
-    wlan-enable-gpios = <&tlmm 80 0>; reset-gpios = <&tlmm 94 1>;
-    clkreq-gpios = <&tlmm 95 1>; wake-gpios = <&tlmm 96 1>; xo-clk-gpios = <&tlmm 204 0>;
-    qcom,ep-latency = <10>; qcom,aux-clk-freq = <20>;
-    qcom,phy-status-offset = <0x214>; qcom,phy-status-bit = <6>;
+    wlan-enable-gpios = <&tlmm 80 0>;
+    reset-gpios = <&tlmm 94 1>;
+    clkreq-gpios = <&tlmm 95 1>;
+    wake-gpios = <&tlmm 96 1>;
+    xo-clk-gpios = <&tlmm 204 0>;
+    qcom,ep-latency = <10>;
+    qcom,aux-clk-freq = <20>;
+    qcom,phy-status-offset = <0x214>;
+    qcom,phy-status-bit = <6>;
     qcom,phy-power-down-offset = <0x240>;
     max-clock-frequency-hz = <0 0 0 19200000 0 0 0 0 0 0 0 100000000 0 0 0>;
     qcom,phy-sequence = <
