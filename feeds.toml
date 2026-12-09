@@ -3,4 +3,4 @@
 kind = "soc"
 name = "sm8475"
 git = "https://github.com/TunJinshou050608/UniXNU-sm8475-common.git"
-commit = "b9843f024e9a10e1af0259699b35de29fb47ad7f"
+commit = "5d6717ea38e002a78bc972f66a41fafd6dc20afa"

@@ -6,7 +6,7 @@
 
 | ID | 模块 | 现状与临时方案 | 风险/代价 | 退出条件 | 状态 |
 |---|---|---|---|---|---|
-| TD-01 | `dts/liuqin.dts` | 继承自 `QPRS-6/iPadOS18-liuqin` 的 `reserved-memory` 存在 8 处 `unique_unit_address` `dtc` 编译告警 | 叠加/转换 ADT 时可能产生歧义或静默覆盖 | 核对并去重地址冲突，实现 `dtc` 0 warning | 待处理（Phase 2A-1） |
+| TD-01 | `dts/liuqin.dts` | 继承自 `QPRS-6/iPadOS18-liuqin` 的 `reserved-memory` 存在 8 处 `unique_unit_address` `dtc` 编译告警 | 叠加/转换 ADT 时可能产生歧义或静默覆盖 | 核对并去重地址冲突，实现 `dtc` 0 warning | 已关闭（Phase 2A-1，8 处严格子集重叠已去重，`dtc` 0 warning） |
 | TD-02 | 面板识别 | 设备不在手，CSOT vs TM 面板供应商未知 | 影响原生显示初始化命令与触控方向默认值 | 实机读取 `/proc/cmdline` 确认并按原厂标识分支 | 待实机 |
 | TD-03 | 显示路线 | Slice 1 计划先借用 `Mu-Silicium` UEFI GOP 线性帧缓冲点亮 | 无真熄屏、无亮度联动、无休眠前提，且不能在 GOP 上堆产品修补 | 仅用于首启与系统跑通；原生显示/背光路线独立并行推进 | 计划中 |
 | TD-04 | CI 自动化 | `.github/workflows/ci.yml` 因 MCP Token 缺 `workflow` 权限暂存于 `docs/ci-workflow-template.yml` | 推送后不会自动触发 GitHub Actions | 每次 push 前在 Linux VM 手动跑全套离线校验，或后续通过 Web UI 启用 workflow | 挂起（低优） |

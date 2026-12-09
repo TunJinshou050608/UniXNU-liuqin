@@ -2,15 +2,15 @@
 
 - **目标设备**：Xiaomi Pad 6 Pro（`liuqin` / SM8475 / Adreno 730 / 8 GB + 256 GB）
 - **目标系统**：原生 macOS 27.3（UniXNU Format 2，`macos-27.3-26C5035r`，`xnu-12377.121.6`）
-- **当前阶段**：Phase 1（Format 2 骨架与校验）已**离线通过**；准备进入 **Phase 2A**
+- **当前阶段**：Phase 2A-1（`dts/liuqin.dts` 0-warning 清理 + SM8475 最小 `xnu-12377` 补丁）已**离线通过**；处于无实机离线工程窗口，准备进入 **Phase 2A-2**
 - **最新已验证基线**：
-  - `UniXNU-sm8475-common`: `b9843f024e9a10e1af0259699b35de29fb47ad7f`（`dtc` + `unixnu status` **离线通过**）
-  - `UniXNU-liuqin`: `5fcea525ef40d370c71efcfcd0ce75d3ee5f8dff`（`dtc` + `unixnu status --json` + `porting-record.py check` 13 areas **离线通过**）
+  - `UniXNU-sm8475-common`: `5d6717ea38e002a78bc972f66a41fafd6dc20afa`（含 `patches/xnu-12377/native-smp-secondary.patch`，`dtc` + `unixnu status --json` 143 patches **离线通过**）
+  - `UniXNU-liuqin`: Phase 2A-1（`dts/liuqin.dts` `dtc` 0 warning + `unixnu status --json` + `porting-record.py check` 13 areas **离线通过**）
 - **详细子系统矩阵**：见根目录 `porting.toml`（单一事实出处，此处不重复）。
 
 ## 唯一当前下一步
 
-**Phase 2A-1**：清理 `dts/liuqin.dts` 中 8 处 `reserved-memory` `unique_unit_address` 告警（保持 0 warning 编译），并基于 `docs/xnu-12377-gap-checklist.md` 将 SM8475 最小 `xnu-12377` 补丁集落盘至 `UniXNU-sm8475-common`。
+**Phase 2A-2**：基于 `1696108518/UniXNU-liuqin` 的 `uefiplat.cfg` 与 `UniXNU-xiaomipad8pro` 的 `pianoPkg` 固件补丁结构，起草 `Mu-Silicium` `liuqinPkg` UEFI 骨架与配置，随后落地 `scripts/privacy-scan.py` 及实机到手前的刷机预检清单。
 
 ## 待实机在手时确认项（不阻塞当前离线工作）
 
