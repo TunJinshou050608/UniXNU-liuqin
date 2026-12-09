@@ -1,0 +1,19 @@
+# 当前状态（单屏页）
+
+- **目标设备**：Xiaomi Pad 6 Pro（`liuqin` / SM8475 / Adreno 730 / 8 GB + 256 GB）
+- **目标系统**：原生 macOS 27.3（UniXNU Format 2，`macos-27.3-26C5035r`，`xnu-12377.121.6`）
+- **当前阶段**：Phase 1（Format 2 骨架与校验）已**离线通过**；准备进入 **Phase 2A**
+- **最新已验证基线**：
+  - `UniXNU-sm8475-common`: `b9843f024e9a10e1af0259699b35de29fb47ad7f`（`dtc` + `unixnu status` **离线通过**）
+  - `UniXNU-liuqin`: `5fcea525ef40d370c71efcfcd0ce75d3ee5f8dff`（`dtc` + `unixnu status --json` + `porting-record.py check` 13 areas **离线通过**）
+- **详细子系统矩阵**：见根目录 `porting.toml`（单一事实出处，此处不重复）。
+
+## 唯一当前下一步
+
+**Phase 2A-1**：清理 `dts/liuqin.dts` 中 8 处 `reserved-memory` `unique_unit_address` 告警（保持 0 warning 编译），并基于 `docs/xnu-12377-gap-checklist.md` 将 SM8475 最小 `xnu-12377` 补丁集落盘至 `UniXNU-sm8475-common`。
+
+## 待实机在手时确认项（不阻塞当前离线工作）
+
+1. **屏幕面板型号（CSOT vs TM）**：在实机 HyperOS 下读取 `/proc/cmdline` 确认（`persist.img` 仅含校色 ID `89907d`，无法判定厂商）。
+2. **原厂分区与 GPT 备份**：首次任何持久写入前完成关键分区与主备 GPT 备份。
+3. **HyperOS 3.0.7 原厂运行时设备树与 `fastboot getvar all`**：用于校验 `qcom,msm-id`/`board-id` 与保留内存边界。
