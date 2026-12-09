@@ -1,0 +1,59 @@
+schema_version = 2
+
+[device]
+name = "liuqin"
+title = "Xiaomi Pad 6 Pro (liuqin)"
+soc = "SM8475"
+target_os_profile = "macos-27.3-26C5035r"
+unit_spec = "8 GB RAM / 256 GB UFS (HyperOS 3.0.7 stock baseline; panel vendor CSOT/TM pending local persist check)"
+host_environment = "MacBook Air M2, 16 GB RAM, macOS 27, ~50 GB free disk space"
+
+[areas.platform]
+status = "planned"
+components = ["ArmDTPlatform", "ArmCpu", "RamBlock", "AppleKeyStoreState", "SoftwareAES"]
+summary = "Format 2 skeleton initialized with pinned UniXNU-sm8475-common and 8 GB 5 GiB contiguous DRAM DTS. Pending Phase 2 xnu-12377 Slice 1 host build and GOP verbose boot test."
+
+[areas.firmware]
+status = "planned"
+components = []
+summary = "Target unit runs stock HyperOS 3.0.7 with no existing UniXNU UEFI image. Mu-Silicium liuqinPkg integration planned for Phase 2 using 1696108518/UniXNU-liuqin uefiplat.cfg inventory."
+
+[areas.storage]
+status = "planned"
+components = []
+summary = "SM8475 UFS node (0x1d84000, stream-id 0xe0, spi 265) carried in dts/liuqin.dts. UFS driver + APFS macOS 27.3 volume layout scheduled for Phase 3."
+
+[areas.display]
+status = "planned"
+components = []
+summary = "Novatek NT36532 2880x1800@120Hz dual-DSI + DSC, KTZ8866 backlight (i2c1). Phase 2 uses GOP framebuffer console; native timing and KTZ8866 brightness slider follow in Phases 4-5."
+
+[areas.gpu]
+status = "planned"
+components = []
+summary = "Adreno 730. Planned migration of QPRS-6/iPadOS18-liuqin Turnip Darwin backend to xnu-12377 + upstream UniXNU/AdrenoMetal in Phase 4."
+
+[areas.input]
+status = "planned"
+components = []
+summary = "NT36532 SPI touch (QUP0 SE4 0x990000, IRQ gpio21) and Nanosic WN8030 magnetic keyboard/trackpad (reference: yzddmr6/linux-sm8450-liuqin). Scheduled for Phases 3 and 5."
+
+[areas.wifi]
+status = "planned"
+components = []
+summary = "QCA6490 on PCIe0 (gpio80/204, perst/clkreq/wake 94/95/96) carried in dts/liuqin.dts. ath11k + SMMU bring-up scheduled for Phase 5."
+
+[areas.bluetooth]
+status = "planned"
+components = []
+summary = "QCA Bluetooth planned for Phase 5."
+
+[areas.audio]
+status = "planned"
+components = []
+summary = "Quad speakers + single mic via ADSP/AudioReach planned for Phase 5."
+
+[areas.power]
+status = "planned"
+components = []
+summary = "PM8350 keys node carried in dts/liuqin.dts; PSCI SYSTEM_OFF, battery/ADSP-GLINK, and USB-PD charging scheduled for Phases 3 and 5."

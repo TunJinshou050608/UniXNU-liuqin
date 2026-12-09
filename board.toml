@@ -1,0 +1,79 @@
+schema_version = 2
+
+# UniXNU Format 2 device repository for Xiaomi Pad 6 Pro (liuqin, SM8475).
+# Target: native macOS 27.3 (26C5035r) at EL1 via Mu-Silicium + DarwinBoot.
+# Current stage: Phase 1 skeleton (Slice 1 minimal bootable configuration, 8 GB / 256 GB unit).
+
+[board]
+name = "liuqin"
+soc = "SM8475"
+soc_source = "sm8475"
+os_profile = "macos-27.3-26C5035r"
+description = "Xiaomi Pad 6 Pro (liuqin, SM8475): native macOS 27.3 port"
+kit = "liuqin"
+
+[components]
+include = ["ArmDTPlatform", "ArmCpu", "RamBlock", "AppleKeyStoreState", "SoftwareAES"]
+
+[device_tree]
+source = "device:dts/liuqin.dts"
+include_dirs = ["soc:dts"]
+
+[kernel]
+defconfig = "liuqin_macos_defconfig"
+config_fragments = ["arch:configs/common.config", "soc:configs/sm8475.config", "os:configs/macos.config"]
+patch_series = ["arch:patches/xnu/series", "soc:patches/xnu-12377/series", "os:patches/xnu/series", "device:patches/xnu-12377/series"]
+# Slice 1 minimal archive set (aligned with UniXNU-xiaomipad8pro Slice 1 + UniXNU-sheng macOS profile).
+# Storage (UFS), GPU (Adreno730 + AdrenoMetal), input, and wireless components are added in Phases 3-5.
+archives = [
+  "build-corecrypto-14.py",
+  "build-corecrypto-14.py --namespace",
+  "component:ArmDTPlatform",
+  "component:ArmCpu",
+  "build-libpthread-kernel.py",
+  "component:RamBlock",
+  "component:AppleKeyStoreState",
+  "component:SoftwareAES",
+]
+
+# Phase 2: Mu-Silicium liuqinPkg firmware block (to be finalized once liuqinPkg is wired up).
+# Stock baseline is HyperOS 3.0.7 (no pre-existing UniXNU UEFI image on device).
+[firmware]
+config = "liuqin"
+dsc = "Platforms/Xiaomi/liuqinPkg/liuqin.dsc"
+fd = "Build/liuqinPkg/{target}_CLANGPDB/FV/SILICIUM_UEFI.fd"
+submodules = ["Common/Mu", "Common/Mu_OEM_Sample", "Silicium-ACPI", "Silicon/Silicium/OpensslPkg/Library/OpensslLib/openssl"]
+packages = [
+  "{uefi}",
+  "{uefi}/Platforms/Xiaomi",
+  "{tree}/package",
+  "{tree}/drivers/DarwinBoot",
+  "{edk2}",
+  "{uefi}/Common/Mu",
+  "{uefi}/Common/Mu_OEM_Sample",
+  "{uefi}/Silicon/Qualcomm",
+  "{uefi}/Silicon/Silicium",
+  "{uefi}/Silicium-ACPI",
+  "{uefi}/Silicium-ACPI/Platforms/Xiaomi",
+  "{uefi}/Silicium-ACPI/Silicon/Qualcomm",
+]
+
+[firmware.defines]
+ENABLE_SECUREBOOT = "0"
+MEMORY_PROTECTION = "TRUE"
+SHIP_MODE = "FALSE"
+DEVICE_MODEL = "liuqin"
+UNIXNU = "1"
+BUILDID_STRING = "liuqin-macos-slice1"
+
+[payload]
+volume = "LIUQINESP"
+size_mib = 160
+loader = "firmware"
+title = "macOS 27.3 (liuqin, EL1)"
+timeout = 10
+panic_screen = false
+# 5 GiB contiguous DRAM Bank 4 (0x840000000..0x980000000) for 8 GB unit in dts/liuqin.dts.
+dram_size = "0x140000000"
+# Slice 1 bring-up arguments: verbose GOP console, single CPU until PSCI CPU_ON is verified on xnu-12377.
+kernel_args = ["-v", "serial=0", "debug=0x14e", "cpus=1"]

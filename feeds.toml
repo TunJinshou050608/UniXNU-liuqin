@@ -1,0 +1,6 @@
+# Shared SM8475 SoC source pinned for UniXNU Format 2.
+[[source]]
+kind = "soc"
+name = "sm8475"
+git = "https://github.com/TunJinshou050608/UniXNU-sm8475-common.git"
+commit = "b9843f024e9a10e1af0259699b35de29fb47ad7f"

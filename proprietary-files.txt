@@ -1,0 +1,11 @@
+# Vendor firmware inputs required locally for Xiaomi Pad 6 Pro (liuqin, SM8475).
+# Do NOT commit vendor blobs or device-unique calibration data (e.g. persist.img, MAC/BT/serial) to Git.
+#
+# Stock baseline on target unit: HyperOS 3.0.7 (8 GB / 256 GB).
+# Exact HyperOS 3.0.7 extraction paths will be pinned during Phase 2 (Mu-Silicium liuqinPkg)
+# and Phase 4-5 (Adreno 730 ZAP, Novatek NT36532 touch firmware, QCA6490 WLAN/BT, ADSP).
+#
+# Reference inventories:
+# - 1696108518/UniXNU-liuqin: docs/vendor-inputs.md (154 stock UEFI inputs + uefiplat.cfg)
+# - QPRS-6/iPadOS18-liuqin: UniXNU-liuqin/proprietary-files.txt
+# - yzddmr6/xiaomipad-6pro-mainline: mainline firmware list

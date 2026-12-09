@@ -1,0 +1,8 @@
+# Xiaomi Pad 6 Pro (liuqin, SM8475) macOS 27.3 Slice 1 kernel defconfig.
+# Shared arch, sm8475, and macos fragments are merged via board.toml [kernel].config_fragments.
+CONFIG_XNU_ARMCPU=y
+CONFIG_XNU_ARM_DT_PLATFORM=y
+CONFIG_XNU_NATIVE_ARCH_TIMER=y
+CONFIG_XNU_RAMBLOCK=y
+CONFIG_XNU_SOFTWARE_AES=y
+CONFIG_XNU_APPLE_KEYSTORE_STATE=y
