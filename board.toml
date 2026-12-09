@@ -2,7 +2,7 @@ schema_version = 2
 
 # UniXNU Format 2 device repository for Xiaomi Pad 6 Pro (liuqin, SM8475).
 # Target: native macOS 27.3 (26C5035r) at EL1 via Mu-Silicium + DarwinBoot.
-# Current stage: Phase 1 skeleton (Slice 1 minimal bootable configuration, 8 GB / 256 GB unit).
+# Current stage: Phase 2A-2 (Slice 1 minimal bootable configuration + liuqinPkg UEFI overlay).
 
 [board]
 name = "liuqin"
@@ -23,7 +23,7 @@ include_dirs = ["soc:dts"]
 defconfig = "liuqin_macos_defconfig"
 config_fragments = ["arch:configs/common.config", "soc:configs/sm8475.config", "os:configs/macos.config"]
 patch_series = ["arch:patches/xnu/series", "soc:patches/xnu-12377/series", "os:patches/xnu/series", "device:patches/xnu-12377/series"]
-# Slice 1 minimal archive set (aligned with UniXNU-xiaomipad8pro Slice 1 + UniXNU-sheng macOS profile).
+# Slice 1 minimal archive set (aligned with UniXNU-sheng macOS 27.3 + UniXNU-xiaomipad8pro Slice 1).
 # Storage (UFS), GPU (Adreno730 + AdrenoMetal), input, and wireless components are added in Phases 3-5.
 archives = [
   "build-corecrypto-14.py",
@@ -36,13 +36,14 @@ archives = [
   "component:SoftwareAES",
 ]
 
-# Phase 2: Mu-Silicium liuqinPkg firmware block (to be finalized once liuqinPkg is wired up).
-# Stock baseline is HyperOS 3.0.7 (no pre-existing UniXNU UEFI image on device).
+# Phase 2A-2: Mu-Silicium liuqinPkg firmware overlay (source lives in firmware/liuqinPkg/).
+# Stock baseline is HyperOS OS3.0.7.0.VMYCNXM; Slice 1 uses Mu-only drivers (LIUQIN_VENDOR_HW = 0).
 [firmware]
 config = "liuqin"
 dsc = "Platforms/Xiaomi/liuqinPkg/liuqin.dsc"
 fd = "Build/liuqinPkg/{target}_CLANGPDB/FV/SILICIUM_UEFI.fd"
 submodules = ["Common/Mu", "Common/Mu_OEM_Sample", "Silicium-ACPI", "Silicon/Silicium/OpensslPkg/Library/OpensslLib/openssl"]
+patches = ["Resources/MuPatches/Gic-Spurious.patch"]
 packages = [
   "{uefi}",
   "{uefi}/Platforms/Xiaomi",
@@ -63,8 +64,19 @@ ENABLE_SECUREBOOT = "0"
 MEMORY_PROTECTION = "TRUE"
 SHIP_MODE = "FALSE"
 DEVICE_MODEL = "liuqin"
+LIUQIN_VENDOR_HW = "0"
 UNIXNU = "1"
 BUILDID_STRING = "liuqin-macos-slice1"
+
+[bootimg]
+# Retain ABL continuous splash scanout (0xB8000000 +0x2B00000) across UEFI handoff,
+# aligned with UniXNU-sheng/board.toml.
+dtb_node = [
+  { path = "/reserved-memory/splash_region", props = [
+    { name = "label", type = "s", value = "cont_splash_region" },
+    { name = "reg", type = "x", value = ["0x0", "0xb8000000", "0x0", "0x2b00000"] },
+  ] },
+]
 
 [payload]
 volume = "LIUQINESP"
@@ -77,3 +89,37 @@ panic_screen = false
 dram_size = "0x140000000"
 # Slice 1 bring-up arguments: verbose GOP console, single CPU until PSCI CPU_ON is verified on xnu-12377.
 kernel_args = ["-v", "serial=0", "debug=0x14e", "cpus=1"]
+
+[payload.adt]
+# T6050 (Mac17,11) aligned with UniXNU-sheng macOS 27.3 profile.
+chip_id = "6050"
+owned_memory_size = "0x140000000"
+owned_memory_excluded_ranges = 64
+loader_inputs = true
+
+[adt.product.string]
+artwork-display-gamut = "sRGB"
+
+[adt.product.u32]
+thin-bezel = 1
+
+[adt.defaults.u32]
+sleep-disabled = 1
+# No Apple PMGR or SEP: report virtual platform so AMFI does not block on ApplePMGRNub.
+vmm-present = 1
+# Prevent vnode jetsam on macOS 27.3 desktop (aligned with UniXNU-sheng).
+"kern.maxvnodes" = 32768
+
+[adt.chosen.u32]
+# Qualcomm SM8475 has no Apple CTRR hardware.
+kernel-ctrr-to-be-enabled = 0
+
+[adt.buttons.string]
+compatible = "buttons"
+device_type = "buttons"
+
+[adt.buttons.strings]
+button-names = ["hold", "voldown", "volup"]
+
+[adt.buttons.u32]
+home-button-type = 2

@@ -1,0 +1,3 @@
+# Allowlist for scripts/ci/privacy-scan.py
+# Format: <glob> [regex]  # reason
+# Keep empty unless a verified non-sensitive pattern requires an explicit exemption.
